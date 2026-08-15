@@ -24,12 +24,19 @@
     "Scopes": ["offline_access", "https://graph.microsoft.com/.default"]
   },
   "temp_mail": {
-    "enabled": false,
+    "enabled": true,
+    "provider": "cfworker",
     "base_url": "",
     "admin_password": "",
     "domain": "",
-    "name_prefix": "",
-    "enable_prefix": false,
+    "name_prefix": "orx",
+    "enable_prefix": true,
+    "use_admin_mails": true,
+    "admin_mails_path": "/admin/mails",
+    "api_mails_path": "/api/mails",
+    "custom_auth": "",
+    "fingerprint": "",
+    "timeout": 30,
     "code_timeout": 120,
     "poll_interval": 3
   }

@@ -125,18 +125,34 @@ Ship template: `config.example.json` (same shape as the empty `config.json`).
 
 ### `temp_mail`
 
-Used only if Microsoft shows **“Help us protect your account”** and binding is enabled.
+Used only if Microsoft shows **“Help us protect your account”** and binding is enabled. The recommended setup is a self-hosted CF Worker mail API that supports `POST /admin/new_address` and `GET /admin/mails?address=<email>`.
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `enabled` | bool | `false` = never auto-bind recovery mail (skip path when the page appears). |
-| `base_url` | string | Temp-mail API base URL (your deployment). Leave empty if unused. |
-| `admin_password` | string | Admin password for creating addresses. **Do not publish.** |
-| `domain` | string | Mail domain for new addresses. |
+| `provider` | string | Use `cfworker` for a self-hosted Cloudflare Worker mailbox. Empty keeps legacy temp-mail behavior. |
+| `base_url` | string | Mail API base URL (for CF Worker, same as GrokPool `cfworker_api_url`). |
+| `admin_password` | string | Admin token/password for creating addresses (GrokPool `cfworker_admin_token`). **Do not publish.** |
+| `domain` | string | Mail domain for new addresses (GrokPool `cfworker_domain`). |
 | `name_prefix` | string | Optional local-part prefix. |
-| `enable_prefix` | bool | Whether to apply `name_prefix`. |
+| `enable_prefix` | bool | Whether to pass `enablePrefix=true` when creating addresses. |
+| `use_admin_mails` | bool | `true` polls `GET /admin/mails?address=<email>` with admin headers; `false` uses legacy `GET /api/mails` with bearer JWT. |
+| `admin_mails_path` | string | CF Worker admin inbox path, usually `/admin/mails`. |
+| `api_mails_path` | string | Legacy bearer inbox path, usually `/api/mails`. |
+| `custom_auth` | string | Optional private-site password header (`x-custom-auth`; GrokPool `cfworker_custom_auth`). |
+| `fingerprint` | string | Optional `x-fingerprint` header if your Worker requires it. |
+| `timeout` | number | HTTP request timeout in seconds. |
 | `code_timeout` | number | Seconds to wait for a verification code email. |
 | `poll_interval` | number | Seconds between inbox polls. |
+
+GrokPool config mapping:
+
+```text
+cfworker_api_url      -> temp_mail.base_url
+cfworker_admin_token  -> temp_mail.admin_password
+cfworker_domain       -> temp_mail.domain
+cfworker_custom_auth  -> temp_mail.custom_auth
+```
 
 ---
 

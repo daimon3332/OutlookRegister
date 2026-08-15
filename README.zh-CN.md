@@ -125,18 +125,34 @@ python main.py
 
 ### `temp_mail`
 
-仅在微软弹出 **「让我们来保护你的帐户」** 且开启绑定时使用。
+仅在微软弹出 **「让我们来保护你的帐户」** 且开启绑定时使用。推荐使用自建 CF Worker 邮箱 API，需支持 `POST /admin/new_address` 和 `GET /admin/mails?address=<email>`。
 
 | 字段 | 类型 | 含义 |
 | --- | --- | --- |
 | `enabled` | bool | `false` = 不自动绑定（出现保护页时走跳过等逻辑）。 |
-| `base_url` | string | 临时邮箱 API 根地址。不用则留空。 |
-| `admin_password` | string | 创建地址用的管理员密码。**勿公开。** |
-| `domain` | string | 新建邮箱域名。 |
+| `provider` | string | 自建 Cloudflare Worker 邮箱填 `cfworker`；留空则保持旧临时邮箱行为。 |
+| `base_url` | string | 邮箱 API 根地址；对应 GrokPool 的 `cfworker_api_url`。 |
+| `admin_password` | string | 创建地址用的管理员 token/密码；对应 GrokPool 的 `cfworker_admin_token`。**勿公开。** |
+| `domain` | string | 新建邮箱域名；对应 GrokPool 的 `cfworker_domain`。 |
 | `name_prefix` | string | 本地部分前缀（可选）。 |
-| `enable_prefix` | bool | 是否启用 `name_prefix`。 |
+| `enable_prefix` | bool | 创建地址时是否传 `enablePrefix=true`。 |
+| `use_admin_mails` | bool | `true` 使用管理员接口 `GET /admin/mails?address=<email>` 收信；`false` 使用旧的 `GET /api/mails` + Bearer JWT。 |
+| `admin_mails_path` | string | CF Worker 管理员收信路径，通常是 `/admin/mails`。 |
+| `api_mails_path` | string | 旧 Bearer 收信路径，通常是 `/api/mails`。 |
+| `custom_auth` | string | 可选私有站点密码 header（`x-custom-auth`）；对应 GrokPool 的 `cfworker_custom_auth`。 |
+| `fingerprint` | string | 如果你的 Worker 需要 `x-fingerprint`，填这里。 |
+| `timeout` | number | HTTP 请求超时（秒）。 |
 | `code_timeout` | number | 等待验证码邮件的超时（秒）。 |
 | `poll_interval` | number | 轮询收件箱间隔（秒）。 |
+
+GrokPool 配置迁移对应关系：
+
+```text
+cfworker_api_url      -> temp_mail.base_url
+cfworker_admin_token  -> temp_mail.admin_password
+cfworker_domain       -> temp_mail.domain
+cfworker_custom_auth  -> temp_mail.custom_auth
+```
 
 ---
 
